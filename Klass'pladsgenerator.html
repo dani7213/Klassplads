@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🪑 Klassepladser</title>
+    <style>
+        :root {
+            --bg-color: #F3F4F6;
+            --sidebar-bg: #FFFFFF;
+            --text-main: #1F2937;
+            --text-muted: #6B7280;
+            --border: #E5E7EB;
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --danger: #EF4444;
+            --danger-hover: #DC2626;
+            --dreng-bg: #DBEAFE;
+            --dreng-text: #1E40AF;
+            --dreng-border: #3B82F6;
+            --pige-bg: #FCE7F3;
+            --pige-text: #9D174D;
+            --pige-border: #EC4899;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius: 8px;
+        }
+
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { margin: 0; display: flex; height: 100vh; color: var(--text-main); background: var(--bg-color); }
+        h1, h2, h3, h4 { margin-top: 0; color: #111827; }
+        h1 { font-size: 1.8rem; font-weight: 700; margin-bottom: 0.5rem; }
+        h4 { font-size: 1.1rem; margin-bottom: 1rem; }
+        p.subtitle { color: var(--text-muted); margin-bottom: 2rem; margin-top: 0; }
+        
+        /* Layout */
+        #sidebar { width: 340px; background: var(--sidebar-bg); padding: 25px 20px; overflow-y: auto; border-right: 1px solid var(--border); box-shadow: var(--shadow-sm); z-index: 10; }
+        #main { flex-grow: 1; padding: 40px 50px; overflow-y: auto; }
+        
+        /* Elements */
+        input[type="text"], textarea, select { 
+            width: 100%; padding: 10px 12px; margin-bottom: 12px; 
+            border: 1px solid #D1D5DB; border-radius: var(--radius); 
+            font-size: 0.95rem; transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input[type="text"]:focus, textarea:focus, select:focus {
+            outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        textarea { height: 120px; resize: vertical; }
+        
+        button { 
+            background: #FFFFFF; border: 1px solid #D1D5DB; color: var(--text-main);
+            padding: 10px 14px; border-radius: var(--radius); cursor: pointer; 
+            width: 100%; margin-bottom: 12px; font-weight: 600; font-size: 0.95rem;
+            transition: all 0.2s; box-shadow: var(--shadow-sm);
+        }
+        button:hover { background: #F9FAFB; border-color: #9CA3AF; }
+        
+        button.primary { background: var(--primary); color: white; border: none; box-shadow: var(--shadow-md); }
+        button.primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        button.generate-btn { padding: 14px; font-size: 1.05rem; }
+        
+        button.danger { color: var(--danger); border-color: #FCA5A5; background: #FEF2F2; box-shadow: none; }
+        button.danger:hover { background: var(--danger); color: white; border-color: var(--danger); }
+        
+        button.small-btn { width: auto; padding: 6px 10px; margin: 0; font-size: 0.85rem; box-shadow: none; }
+        
+        .card { background: white; padding: 20px; border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 20px; box-shadow: var(--shadow-sm); }
+        .row { display: flex; gap: 12px; align-items: center; }
+        hr { border: 0; border-top: 1px solid var(--border); margin: 30px 0; }
+        
+        /* Tables Editor */
+        .tables-grid { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+        .table-editor { 
+            background: #FFFFFF; border: 1px solid var(--border); border-radius: var(--radius); 
+            padding: 12px; text-align: center; width: 110px; box-shadow: var(--shadow-sm);
+        }
+        
+        /* Results */
+        #result-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; margin-top: 30px; }
+        .bord-box { 
+            background: #FFFFFF; border-radius: 12px; padding: 20px; 
+            border: 2px solid var(--border); box-shadow: var(--shadow-md);
+            display: flex; flex-direction: column; align-items: center;
+        }
+        .bord-titel { font-weight: 700; font-size: 1.2em; margin-bottom: 15px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+        .plads-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
+        
+        .elev-kort { 
+            display: inline-flex; align-items: center; justify-content: center;
+            border-radius: 20px; padding: 8px 16px; font-weight: 600; font-size: 0.95rem;
+            box-shadow: var(--shadow-sm); border: 1px solid transparent;
+        }
+        .koen-dreng { background: var(--dreng-bg); color: var(--dreng-text); border-color: #BFDBFE; }
+        .koen-pige { background: var(--pige-bg); color: var(--pige-text); border-color: #FBCFE8; }
+        
+        /* Lists & Alerts */
+        .list-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #F3F4F6; }
+        .list-item:last-child { border-bottom: none; }
+        .error { color: #991B1B; background: #FEE2E2; padding: 12px; border-radius: var(--radius); border-left: 4px solid var(--danger); margin-bottom: 15px; }
+        .success { color: #166534; background: #DCFCE7; padding: 12px; border-radius: var(--radius); border-left: 4px solid #22C55E; margin-bottom: 15px; }
+        .info { color: #1E40AF; background: #DBEAFE; padding: 12px; border-radius: var(--radius); border-left: 4px solid #3B82F6; margin-bottom: 15px; }
+        
+        /* Custom Checkbox/Radio */
+        .radio-col { width: 60px; display: flex; justify-content: center; }
+        .radio-col input[type="radio"] { width: 18px; height: 18px; margin: 0; cursor: pointer; }
+
+        /* Print Styles */
+        .print-header { display: none; text-align: center; margin-bottom: 30px; }
+        @media print {
+            body { background: white; color: black; display: block; height: auto; }
+            #sidebar, .no-print { display: none !important; }
+            #main { padding: 0; overflow: visible; }
+            .print-header { display: block; }
+            #result-container { grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 0; }
+            .bord-box { border: 2px solid #ccc; box-shadow: none; break-inside: avoid; margin-bottom: 10px; padding: 15px; }
+            .elev-kort { border: 1px solid #999; box-shadow: none; color: black; }
+            .koen-dreng { background: #f0f8ff !important; border-left: 4px solid var(--dreng-border); }
+            .koen-pige { background: #fff0f5 !important; border-left: 4px solid var(--pige-border); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="sidebar">
+    <h2>Elever</h2>
+    
+    <div class="card">
+        <h4>📥 Importér navne</h4>
+        <div id="import-step-1">
+            <textarea id="bulk-input" placeholder="Indsæt navne her...&#10;Anna&#10;Bent&#10;Cille"></textarea>
+            <button class="primary" onclick="prepareBulk()">Næste ➔</button>
+        </div>
+        <div id="import-step-2" style="display:none;">
+            <p style="font-size:0.9em; margin-bottom:15px; font-weight:600;">Vælg køn for eleverne</p>
+            
+            <div style="border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 15px;">
+                <div style="display: flex; background: #F9FAFB; padding: 8px 10px; font-size: 0.85em; font-weight: 700; color: var(--text-muted); border-bottom: 1px solid var(--border);">
+                    <div style="flex-grow: 1;">Navn</div>
+                    <div style="width: 50px; text-align: center;">Pige</div>
+                    <div style="width: 50px; text-align: center;">Dreng</div>
+                </div>
+                <div id="import-review-list" style="max-height: 250px; overflow-y: auto; padding: 0 10px;"></div>
+            </div>
+
+            <div class="row">
+                <button class="primary" style="margin-bottom:0;" onclick="confirmBulk()">✅ Godkend</button>
+                <button style="margin-bottom:0;" onclick="cancelBulk()">Fortryd</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h4>➕ Tilføj enkeltvis</h4>
+        <input type="text" id="single-name" placeholder="Elevens navn">
+        <select id="single-gender">
+            <option value="pige">Pige</option>
+            <option value="dreng">Dreng</option>
+        </select>
+        <button onclick="addSingle()">Tilføj elev</button>
+    </div>
+
+    <div class="card" id="elev-liste-container" style="display:none;">
+        <h4>Klasseliste (<span id="elev-count">0</span>)</h4>
+        <button class="danger" onclick="clearAll()" style="margin-bottom: 15px;">🗑️ Slet alle elever og regler</button>
+        <div id="elev-liste"></div>
+    </div>
+
+    <div class="card">
+        <h4>Tvang / Forbud</h4>
+        <select id="regel-a"></select>
+        <select id="regel-b"></select>
+        <div class="row">
+            <button onclick="addRule('tvang')">➕ Sammen</button>
+            <button onclick="addRule('forbud')">🚫 Hver for sig</button>
+        </div>
+        <div id="regel-liste" style="margin-top: 15px;"></div>
+    </div>
+</div>
+
+<div id="main">
+    <div class="print-header">
+        <h1>Bordopstilling</h1>
+        <p>Genereret med Klassepladsgeneratoren</p>
+    </div>
+
+    <div class="no-print">
+        <h1>🪑 Klass'pladsgenerator</h1>
+        <p class="subtitle">Design den perfekte bordplan. Alt data gemmes lokalt i din browser.</p>
+        
+        <div class="card">
+            <h2>Bordopstilling</h2>
+            <div class="row" style="margin-bottom: 20px; max-width: 500px;">
+                <select id="preset-select" style="margin-bottom: 0;">
+                    <option value="">Vælg et standard layout...</option>
+                    <option value="6,4">6 gruppeborde á 4 pladser</option>
+                    <option value="5,4">5 gruppeborde á 4 pladser</option>
+                    <option value="4,4">4 gruppeborde á 4 pladser</option>
+                    <option value="r6">Rækker: 6 + 6 + 6 + 6</option>
+                    <option value="u545">U-form: 5 + 4 + 5</option>
+                </select>
+                <button onclick="applyPreset()" style="width:120px; margin-bottom:0;">Anvend</button>
+            </div>
+            <div class="row" style="margin-bottom: 20px; max-width: 500px;">
+                <button onclick="addTable()">➕ Tilføj et bord</button>
+                <button onclick="removeTable()">➖ Fjern sidste bord</button>
+            </div>
+            <div class="tables-grid" id="tables-editor"></div>
+            <div id="status-message"></div>
+        </div>
+
+        <div class="card">
+            <h3>Fordeling</h3>
+            <div class="row" style="flex-wrap: wrap;">
+                <label style="cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                    <input type="radio" name="tilstand" value="Total tilfældig" checked> Total tilfældig
+                </label>
+                <label style="cursor: pointer; display: flex; align-items: center; gap: 8px; margin-left:15px;">
+                    <input type="radio" name="tilstand" value="Dreng+pige"> Dreng/pige (skiftevis)
+                </label>
+                <label style="cursor: pointer; display: flex; align-items: center; gap: 8px; margin-left:15px;">
+                    <input type="radio" name="tilstand" value="Opdelt køn"> Opdelt (rene drenge/pigeborde)
+                </label>
+            </div>
+        </div>
+
+        <button class="primary generate-btn" onclick="generateSeats()">🎲 Generér nye pladser</button>
+        <div id="generation-msg" style="margin-top: 15px;"></div>
+    </div>
+    
+    <div id="result-container"></div>
+</div>
+
+<script>
+    let state = {
+        elever: [], forbud_par: [], tvang_par: [],
+        borde: [4, 4, 4, 4, 4, 4], tilstand: "Total tilfældig"
+    };
+    let pendingImportNames = [];
+
+    function loadState() {
+        const saved = localStorage.getItem('klassepladser_state_v6'); // Ny version-nøgle
+        if (saved) { try { state = { ...state, ...JSON.parse(saved) }; } catch(e) {} }
+        renderApp();
+    }
+    function saveState() {
+        localStorage.setItem('klassepladser_state_v6', JSON.stringify(state));
+        renderApp();
+    }
+
+    function prepareBulk() {
+        const text = document.getElementById('bulk-input').value;
+        const names = text.split('\n').map(n => n.trim()).filter(n => n);
+        pendingImportNames = names.filter(n => !state.elever.find(e => e.navn === n));
+
+        if (pendingImportNames.length === 0) {
+            alert("Der blev ikke fundet nogen nye navne."); return;
+        }
+
+        let html = '';
+        pendingImportNames.forEach((navn, i) => {
+            html += `<div class="list-item" style="padding: 6px 0; border-bottom: 1px solid #F3F4F6;">
+                <span style="flex-grow: 1; font-weight:500; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">${navn}</span>
+                <div style="width: 50px; display: flex; justify-content: center;">
+                    <input type="radio" name="koen_import_${i}" value="pige" checked style="accent-color: var(--pige-border);">
+                </div>
+                <div style="width: 50px; display: flex; justify-content: center;">
+                    <input type="radio" name="koen_import_${i}" value="dreng" style="accent-color: var(--dreng-border);">
+                </div>
+            </div>`;
+        });
+        
+        document.getElementById('import-review-list').innerHTML = html;
+        document.getElementById('import-step-1').style.display = 'none';
+        document.getElementById('import-step-2').style.display = 'block';
+    }
+
+    function confirmBulk() {
+        pendingImportNames.forEach((navn, i) => {
+            const valgtKoen = document.querySelector(`input[name="koen_import_${i}"]:checked`).value;
+            state.elever.push({ navn: navn, koen: valgtKoen });
+        });
+        document.getElementById('bulk-input').value = '';
+        cancelBulk(); saveState();
+    }
+
+    function cancelBulk() {
+        pendingImportNames = [];
+        document.getElementById('import-step-1').style.display = 'block';
+        document.getElementById('import-step-2').style.display = 'none';
+    }
+
+    function addSingle() {
+        const nameInput = document.getElementById('single-name');
+        const navn = nameInput.value.trim();
+        const koen = document.getElementById('single-gender').value;
+        if (navn && !state.elever.find(e => e.navn === navn)) {
+            state.elever.push({ navn, koen });
+            nameInput.value = ''; saveState();
+        } else if (navn) alert('Eleven findes allerede på listen!');
+    }
+
+    function updateGender(navn, koen) {
+        const elev = state.elever.find(e => e.navn === navn);
+        if (elev) { elev.koen = koen; saveState(); }
+    }
+
+    function removeElev(navn) {
+        state.elever = state.elever.filter(e => e.navn !== navn);
+        state.forbud_par = state.forbud_par.filter(p => p[0] !== navn && p[1] !== navn);
+        state.tvang_par = state.tvang_par.filter(p => p[0] !== navn && p[1] !== navn);
+        saveState();
+    }
+
+    function clearAll() {
+        if(confirm('Er du helt sikker på, at du vil slette alle elever og regler? Dette kan ikke fortrydes.')) {
+            state.elever = []; state.forbud_par = []; state.tvang_par = [];
+            document.getElementById('result-container').innerHTML = '';
+            document.getElementById('generation-msg').innerHTML = '';
+            saveState();
+        }
+    }
+
+    function addRule(type) {
+        const a = document.getElementById('regel-a').value;
+        const b = document.getElementById('regel-b').value;
+        if (a && b && a !== b) {
+            const par = [a, b].sort();
+            
+            const targetList = type === 'tvang' ? state.tvang_par : state.forbud_par;
+            const oppositeList = type === 'tvang' ? state.forbud_par : state.tvang_par;
+            const targetLabel = type === 'tvang' ? 'SKAL SIDDE SAMMEN' : 'MÅ IKKE SIDDE SAMMEN';
+            const oppositeLabel = type === 'tvang' ? 'MÅ IKKE SIDDE SAMMEN' : 'SKAL SIDDE SAMMEN';
+
+            // Findes de allerede i den ønskede liste?
+            const existsInTarget = targetList.find(p => p[0] === par[0] && p[1] === par[1]);
+            // Findes de allerede i den modsatte liste?
+            const existsInOppositeIndex = oppositeList.findIndex(p => p[0] === par[0] && p[1] === par[1]);
+
+            if (existsInTarget) {
+                // Allerede i den liste vi prøver at tilføje til
+                return;
+            }
+
+            if (existsInOppositeIndex !== -1) {
+                // Findes i den forkerte/modsatte liste. Spørg brugeren:
+                const confirmMsg = `${par[0]} og ${par[1]} står allerede under "${oppositeLabel}".\n\nVil du overskrive reglen og flytte dem til "${targetLabel}" i stedet?`;
+                if (confirm(confirmMsg)) {
+                    oppositeList.splice(existsInOppositeIndex, 1);
+                    targetList.push(par);
+                    saveState();
+                }
+            } else {
+                // Findes slet ikke - tilføj bare
+                targetList.push(par);
+                saveState();
+            }
+        }
+    }
+
+    function removeRule(type, index) {
+        if (type === 'tvang') state.tvang_par.splice(index, 1);
+        else state.forbud_par.splice(index, 1);
+        saveState();
+    }
+
+    function applyPreset() {
+        const val = document.getElementById('preset-select').value;
+        if (!val) return;
+        const presets = { "6,4": [4,4,4,4,4,4], "5,4": [4,4,4,4,4], "4,4": [4,4,4,4], "r6": [6,6,6,6], "u545": [5,4,5] };
+        state.borde = [...presets[val]]; saveState();
+    }
+
+    function addTable() { state.borde.push(4); saveState(); }
+    function removeTable() { if(state.borde.length > 0) state.borde.pop(); saveState(); }
+    function updateTableSize(index, size) { state.borde[index] = parseInt(size); saveState(); }
+
+    function renderApp() {
+        const listDiv = document.getElementById('elev-liste');
+        listDiv.innerHTML = '';
+        state.elever.sort((a,b) => a.navn.localeCompare(b.navn)).forEach(e => {
+            const div = document.createElement('div');
+            div.className = 'list-item';
+            div.innerHTML = `<span style="flex-grow:1; font-weight: 500;">${e.navn}</span>
+                <select onchange="updateGender('${e.navn}', this.value)" style="width:85px; margin:0 10px; padding: 6px;">
+                    <option value="pige" ${e.koen==='pige'?'selected':''}>Pige</option>
+                    <option value="dreng" ${e.koen==='dreng'?'selected':''}>Dreng</option>
+                </select>
+                <button class="small-btn danger" title="Slet elev" onclick="removeElev('${e.navn}')">✕</button>`;
+            listDiv.appendChild(div);
+        });
+        
+        document.getElementById('elev-liste-container').style.display = state.elever.length > 0 ? 'block' : 'none';
+        document.getElementById('elev-count').innerText = state.elever.length;
+
+        const selectA = document.getElementById('regel-a');
+        const selectB = document.getElementById('regel-b');
+        let options = '<option value="">Vælg elev...</option>';
+        state.elever.forEach(e => options += `<option value="${e.navn}">${e.navn}</option>`);
+        const prevA = selectA.value; const prevB = selectB.value;
+        selectA.innerHTML = options; selectB.innerHTML = options;
+        if(state.elever.find(e => e.navn === prevA)) selectA.value = prevA;
+        if(state.elever.find(e => e.navn === prevB)) selectB.value = prevB;
+
+        const regelListe = document.getElementById('regel-liste');
+        let regelHtml = '';
+        if(state.tvang_par.length > 0) {
+            regelHtml += '<div style="font-size:0.9em; font-weight:600; color:var(--text-muted); margin-bottom:5px;">SKAL SIDDE SAMMEN</div>';
+            state.tvang_par.forEach((p, i) => { regelHtml += `<div class="list-item"><span>${p[0]} + ${p[1]}</span> <button class="small-btn danger" onclick="removeRule('tvang', ${i})">✕</button></div>`; });
+            regelHtml += '<div style="height:15px;"></div>';
+        }
+        if(state.forbud_par.length > 0) {
+            regelHtml += '<div style="font-size:0.9em; font-weight:600; color:var(--text-muted); margin-bottom:5px;">MÅ IKKE SIDDE SAMMEN</div>';
+            state.forbud_par.forEach((p, i) => { regelHtml += `<div class="list-item"><span>${p[0]} 🚫 ${p[1]}</span> <button class="small-btn danger" onclick="removeRule('forbud', ${i})">✕</button></div>`; });
+        }
+        regelListe.innerHTML = regelHtml;
+
+        const tablesDiv = document.getElementById('tables-editor');
+        tablesDiv.innerHTML = '';
+        state.borde.forEach((pladser, i) => {
+            const div = document.createElement('div');
+            div.className = 'table-editor';
+            div.innerHTML = `<div style="font-weight:600; font-size:0.9em; color:var(--text-muted); margin-bottom:5px;">BORD ${i+1}</div>
+                <select style="margin:0; padding:6px;" onchange="updateTableSize(${i}, this.value)">
+                    ${[2,3,4,5,6,7,8,9,10].map(n => `<option value="${n}" ${n===pladser?'selected':''}>${n} pladser</option>`).join('')}
+                </select>`;
+            tablesDiv.appendChild(div);
+        });
+
+        const total_pladser = state.borde.reduce((a,b)=>a+b, 0);
+        const antal = state.elever.length;
+        const statusDiv = document.getElementById('status-message');
+        if (antal > total_pladser) {
+            statusDiv.innerHTML = `<div class="error" style="margin-top:15px;">❗ Du har ${antal} elever, men kun ${total_pladser} pladser. Tilføj flere borde.</div>`;
+        } else {
+            statusDiv.innerHTML = `<div style="margin-top:15px; font-size:0.95em; color:var(--text-muted);"><i>${antal} elever fordeles på ${total_pladser} pladser (${total_pladser-antal} tomme pladser).</i></div>`;
+        }
+
+        document.querySelectorAll('input[name="tilstand"]').forEach(r => {
+            r.checked = (r.value === state.tilstand);
+            r.onchange = (e) => { state.tilstand = e.target.value; saveState(); };
+        });
+    }
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    function isForbidden(a, b, forbud_par) {
+        return forbud_par.some(p => (p[0] === a && p[1] === b) || (p[0] === b && p[1] === a));
+    }
+
+    function generateSeats() {
+        const msgDiv = document.getElementById('generation-msg');
+        const resDiv = document.getElementById('result-container');
+        msgDiv.innerHTML = ''; resDiv.innerHTML = '';
+
+        const elever = state.elever;
+        const tilstand = state.tilstand;
+        
+        if (elever.length === 0) { msgDiv.innerHTML = '<div class="error">Tilføj nogle elever først.</div>'; return; }
+
+        if (tilstand === "Opdelt køn") {
+            let impossibleTvang = state.tvang_par.some(p => {
+                let e1 = elever.find(e => e.navn === p[0]);
+                let e2 = elever.find(e => e.navn === p[1]);
+                return e1 && e2 && e1.koen !== e2.koen;
+            });
+            if (impossibleTvang) {
+                msgDiv.innerHTML = '<div class="error">❌ Umulig regel: Du har valgt "Opdelt køn", men anmodet om at en dreng og pige *skal* sidde sammen. Fjern tvangs-reglen og prøv igen.</div>';
+                return;
+            }
+        }
+
+        let tempBorde = [...state.borde];
+        let autoTilfoejet = 0;
+        let bedste_resultat = null;
+        let bedste_score = -1.0;
+
+        let drengeTotal = elever.filter(e => e.koen === 'dreng').length;
+        let pigeTotal = elever.filter(e => e.koen === 'pige').length;
+
+        let tvangsforbindelser = {};
+        for (let p of state.tvang_par) {
+            if(!tvangsforbindelser[p[0]]) tvangsforbindelser[p[0]] = [];
+            if(!tvangsforbindelser[p[1]]) tvangsforbindelser[p[1]] = [];
+            tvangsforbindelser[p[0]].push(p[1]);
+            tvangsforbindelser[p[1]].push(p[0]);
+        }
+
+        while(autoTilfoejet <= 3 && bedste_resultat === null) {
+            let total_pladser = tempBorde.reduce((a,b)=>a+b,0);
+            
+            if (elever.length > total_pladser) {
+                tempBorde.push(tempBorde.length > 0 ? tempBorde[tempBorde.length-1] : 4);
+                autoTilfoejet++; continue;
+            }
+
+            for (let iter = 0; iter < 1000; iter++) {
+                let currentElever = [...elever];
+                shuffleArray(currentElever);
+
+                let bordKoen = Array(tempBorde.length).fill(null);
+                let validSplit = true;
+                
+                if (tilstand === "Opdelt køn") {
+                    let tIdx = Array.from({length: tempBorde.length}, (_, i) => i);
+                    shuffleArray(tIdx);
+                    let bSeats = 0, gSeats = 0;
+                    
+                    for (let i of tIdx) {
+                        if (bSeats < drengeTotal && (drengeTotal - bSeats) >= (pigeTotal - gSeats)) {
+                            bordKoen[i] = 'dreng'; bSeats += tempBorde[i];
+                        } else if (gSeats < pigeTotal) {
+                            bordKoen[i] = 'pige'; gSeats += tempBorde[i];
+                        } else if (bSeats < drengeTotal) {
+                            bordKoen[i] = 'dreng'; bSeats += tempBorde[i];
+                        } else {
+                            bordKoen[i] = Math.random() > 0.5 ? 'dreng' : 'pige';
+                        }
+                    }
+                    if (bSeats < drengeTotal || gSeats < pigeTotal) validSplit = false;
+                }
+
+                if (tilstand === "Opdelt køn" && !validSplit) continue;
+
+                let placeret = new Set();
+                let result = Array.from({length: tempBorde.length}, () => []);
+                let genseet = new Set();
+
+                function tvangsgruppe(start) {
+                    let gruppe = []; let stack = [start];
+                    while(stack.length > 0) {
+                        let n = stack.pop();
+                        if(genseet.has(n)) continue;
+                        genseet.add(n); gruppe.push(n);
+                        let venner = tvangsforbindelser[n] || [];
+                        venner.forEach(v => stack.push(v));
+                    }
+                    return gruppe;
+                }
+
+                let tvangsgrupper = [];
+                for(let e of currentElever) {
+                    if(!genseet.has(e.navn) && tvangsforbindelser[e.navn]) {
+                        let grp = tvangsgruppe(e.navn);
+                        if(grp.length) tvangsgrupper.push(grp);
+                    }
+                }
+                tvangsgrupper.sort((a,b) => b.length - a.length);
+
+                let gyldig = true;
+                for(let grp of tvangsgrupper) {
+                    if(grp.length > Math.max(...tempBorde)) { gyldig = false; break; }
+                    let fundet = false;
+                    let grpKoen = currentElever.find(e => e.navn === grp[0]).koen;
+                    
+                    for(let bi=0; bi<tempBorde.length; bi++) {
+                        if(tempBorde[bi] - result[bi].length >= grp.length) {
+                            let ok = true;
+                            if (tilstand === "Opdelt køn" && bordKoen[bi] !== grpKoen) ok = false;
+                            
+                            if(ok) {
+                                for(let gnavn of grp) {
+                                    for(let belev of result[bi]) {
+                                        if(isForbidden(gnavn, belev.navn, state.forbud_par)) { ok = false; break; }
+                                    }
+                                    if(!ok) break;
+                                }
+                            }
+                            
+                            if(ok) {
+                                grp.forEach(gnavn => {
+                                    result[bi].push(currentElever.find(e => e.navn === gnavn));
+                                    placeret.add(gnavn);
+                                });
+                                fundet = true; break;
+                            }
+                        }
+                    }
+                    if(!fundet) { gyldig = false; break; }
+                }
+                if(!gyldig) continue;
+
+                let rest = currentElever.filter(e => !placeret.has(e.navn));
+                for(let e of rest) {
+                    let mulige = [];
+                    for(let bi=0; bi<tempBorde.length; bi++) {
+                        if(result[bi].length >= tempBorde[bi]) continue;
+                        
+                        let ok = true;
+                        if (tilstand === "Opdelt køn" && bordKoen[bi] !== e.koen) ok = false;
+                        
+                        if(ok) {
+                            for(let belev of result[bi]) {
+                                if(isForbidden(e.navn, belev.navn, state.forbud_par)) { ok = false; break; }
+                            }
+                        }
+                        if(ok) mulige.push(bi);
+                    }
+                    
+                    if(mulige.length > 0) {
+                        mulige.sort((a,b) => result[a].length - result[b].length);
+                        result[mulige[0]].push(e);
+                    } else {
+                        gyldig = false; break;
+                    }
+                }
+                if(!gyldig) continue;
+
+                if(tilstand === "Dreng+pige") {
+                    for(let bi=0; bi<tempBorde.length; bi++) {
+                        let drenge = result[bi].filter(e => e.koen === "dreng");
+                        let piger = result[bi].filter(e => e.koen === "pige");
+                        let sorteret = [];
+                        while(drenge.length || piger.length) {
+                            if(sorteret.length % 2 === 0) {
+                                if(drenge.length >= piger.length) sorteret.push(drenge.length ? drenge.shift() : piger.shift());
+                                else sorteret.push(piger.length ? piger.shift() : drenge.shift());
+                            } else {
+                                let sidste = sorteret[sorteret.length-1].koen;
+                                if(sidste === "dreng" && piger.length) sorteret.push(piger.shift());
+                                else if(sidste === "pige" && drenge.length) sorteret.push(drenge.shift());
+                                else sorteret.push(drenge.length ? drenge.shift() : piger.shift());
+                            }
+                        }
+                        result[bi] = sorteret;
+                    }
+                }
+
+                let score = 0.1;
+                if(tilstand === "Dreng+pige" && drengeTotal > 0 && pigeTotal > 0) {
+                    let ideal = drengeTotal / (drengeTotal + pigeTotal);
+                    let afvig_sum = 0.0, antal = 0;
+                    for(let bi=0; bi<tempBorde.length; bi++) {
+                        if(result[bi].length > 0) {
+                            let bd = result[bi].filter(e => e.koen === "dreng").length;
+                            afvig_sum += Math.abs((bd / result[bi].length) - ideal);
+                            antal++;
+                        }
+                    }
+                    score = 1.0 - (antal > 0 ? afvig_sum / antal : 0.0);
+                }
+
+                if(score > bedste_score) {
+                    bedste_score = score;
+                    bedste_resultat = result.map(arr => [...arr]);
+                }
+                if((tilstand === "Total tilfældig" || tilstand === "Opdelt køn") && bedste_score > 0) break;
+            }
+
+            if (bedste_resultat === null) {
+                tempBorde.push(tempBorde.length > 0 ? tempBorde[tempBorde.length-1] : 4);
+                autoTilfoejet++;
+            }
+        }
+
+        if(bedste_resultat === null) {
+            msgDiv.innerHTML = '<div class="error">❌ Kunne ikke finde en fordeling trods flere forsøg og tilføjede borde. Tjek om du har for mange indbyrdes forbud der blokerer hinanden.</div>';
+        } else {
+            let succesHtml = '<div class="success no-print">✅ Pladserne er genereret!</div>';
+            if (autoTilfoejet > 0) {
+                succesHtml += `<div class="info no-print">💡 For at få fordelingen til at gå op, har jeg automatisk tilføjet <b>${autoTilfoejet} ekstra bord(e)</b>. Det betyder du kan få en jævn fordeling (fx med 3 personer i stedet for 4).</div>`;
+            }
+            msgDiv.innerHTML = succesHtml;
+            
+            bedste_resultat.forEach((b_elever, bi) => {
+                const bordDiv = document.createElement('div');
+                bordDiv.className = 'bord-box';
+                let html = `<div class="bord-titel">Bord ${bi+1}</div><div class="plads-grid">`;
+                b_elever.forEach(e => {
+                    let cssKlasse = e.koen === 'dreng' ? 'koen-dreng' : 'koen-pige';
+                    html += `<div class="elev-kort ${cssKlasse}">${e.navn}</div>`;
+                });
+                html += `</div>`;
+                bordDiv.innerHTML = html;
+                resDiv.appendChild(bordDiv);
+            });
+        }
+    }
+
+    loadState();
+</script>
+</body>
+</html>
